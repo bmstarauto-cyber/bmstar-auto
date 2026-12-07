@@ -220,6 +220,10 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
     var WORDS = [];
     var MODEL_OF = [];
     var FAMILY_CHOICES = [];
+    // One switch: false hides the brand everywhere the customer sees it (rows,
+    // part page, filter panel, order message). The catalogue keeps the data.
+    var SHOW_BRAND = false;
+
     var BRAND_CHOICES = [];
     var MODEL_CHOICES = [];
 
@@ -395,7 +399,7 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
             '',
             'القطع المطلوبة:'
         ].concat(lines.map(function (line, index) {
-            return (index + 1) + '. ' + line.item.oe + ' — ' + line.item.ar + ' — ' + line.option.n;
+            return (index + 1) + '. ' + line.item.oe + ' — ' + line.item.ar + (SHOW_BRAND ? ' — ' + line.option.n : '');
         })).concat([
             '',
             'محتاج أعرف السعر والتوفر والشحن.'
@@ -583,16 +587,18 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
                 state.showFilters = !state.showFilters;
                 render();
             }, { compact: true }),
-            el('span', { class: 'bma-filter-note', text: state.showFilters ? 'اختار وبعدين اقفلها' : 'نوع القطعة، الماركة، والموديل' })
+            el('span', { class: 'bma-filter-note', text: state.showFilters ? 'اختار وبعدين اقفلها' : (SHOW_BRAND ? 'نوع القطعة، الماركة، والموديل' : 'نوع القطعة والموديل') })
         ]));
 
         if (state.showFilters) {
             section.appendChild(choiceRow('نوع القطعة', FAMILY_CHOICES, state.family, function (value) {
                 state.family = value; state.limit = 24; render();
             }));
-            section.appendChild(choiceRow('الماركة', BRAND_CHOICES, state.brand, function (value) {
-                state.brand = value; state.limit = 24; render();
-            }));
+            if (SHOW_BRAND) {
+                section.appendChild(choiceRow('الماركة', BRAND_CHOICES, state.brand, function (value) {
+                    state.brand = value; state.limit = 24; render();
+                }));
+            }
             section.appendChild(choiceRow('الموديل', MODEL_CHOICES, state.model, function (value) {
                 state.model = value; state.limit = 24; render();
             }));
@@ -612,7 +618,7 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
                     el('span', { class: 'bma-name', text: item.ar }),
                     el('span', { class: 'bma-meta' }, [
                         el('bdi', { text: item.oe }),
-                        (chassis ? ' · ' + chassis : '') + ' · ' + item.b.map(function (b) { return b.n; }).join(' · ')
+                        (chassis ? ' · ' + chassis : '') + (SHOW_BRAND ? ' · ' + item.b.map(function (b) { return b.n; }).join(' · ') : '')
                     ])
                 ]),
                 el('span', { class: hasStock(item) ? 'bma-avail' : 'bma-avail bma-avail-no', text: hasStock(item) ? 'متوفر' : 'غير متوفر' })
@@ -669,16 +675,16 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
             ['رقم القطعة', item.oe],
             ['النوع', item.fam],
             ['الموديلات', item.model || 'غير مذكورة'],
-            ['الماركات', item.b.map(function (b) { return b.n; }).join(' · ')],
+            SHOW_BRAND ? ['الماركات', item.b.map(function (b) { return b.n; }).join(' · ')] : null,
             ['التوفر', hasStock(item) ? 'متوفر' : 'غير متوفر حاليًا']
-        ].map(function (row) {
+        ].filter(Boolean).map(function (row) {
             return el('div', { class: 'ds-fact-row' }, [
                 el('dt', { text: row[0] }),
                 el('dd', { text: row[1] })
             ]);
         })));
 
-        section.appendChild(choiceRow('اختار الماركة', item.b.map(function (b) {
+        if (SHOW_BRAND) section.appendChild(choiceRow('اختار الماركة', item.b.map(function (b) {
             return { value: b.n, label: b.av ? b.n : b.n + ' (غير متوفر)', unavailable: !b.av };
         }), state.chosenBrand, function (value) {
             state.chosenBrand = value; render();
