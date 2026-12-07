@@ -679,10 +679,6 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
 
         section.appendChild(el('div', { class: 'bma-actions' }, [
             button('طلب', 'primary', startWhatsApp, { id: 'bma-order', icon: 'send' }),
-            button('انسخ الطلب', 'secondary', function (event) {
-                var btn = event.currentTarget;
-                copyOrder(function () { btn.textContent = 'اتنسخ ✓'; });
-            }),
             button('كمّل تسوق', 'ghost', function () { goStep('browse'); })
         ]));
 
