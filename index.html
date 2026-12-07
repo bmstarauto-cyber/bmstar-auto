@@ -558,7 +558,6 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
                 el('img', { src: LOGO_SRC, alt: 'BM STAR-AUTO — GENUINE PARTS' })
             ]),
             el('h1', { text: 'قطع غيار BMW و MINICOOPER' }),
-            el('div', { class: 'ds-fact', text: num(ITEMS.length) + ' رقم قطعة في الكتالوج' }),
             el('p', { class: 'ds-intro', text: 'ابحث برقم القطعة أو الرقم البديل أو الإسم، شوف التوفر، وابعت طلبك بالقطع اللي محتاجها. السعر بيتأكد مع BMSTAR-AUTO على واتساب.' }),
             el('div', { class: 'bma-contact' }, [
                 el('div', { class: 'bma-contact-row' }, [
@@ -722,7 +721,7 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
             return el('div', { class: 'bma-row bma-row-static' }, [
                 el('span', { class: 'bma-row-text' }, [
                     el('span', { class: 'bma-name', text: line.item.ar }),
-                    el('span', { class: 'bma-meta' }, [el('bdi', { text: line.item.oe }), ' · ' + line.option.n])
+                    el('span', { class: 'bma-meta' }, [el('bdi', { text: line.item.oe }), SHOW_BRAND ? ' · ' + line.option.n : ''])
                 ]),
                 button('حذف', 'ghost', function () {
                     state.cart = state.cart.filter(function (entry) {
