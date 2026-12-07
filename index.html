@@ -168,6 +168,8 @@ body {
 .bma-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity .2s ease; }
 .bma-photo-hint { color: var(--ds-ink-2); font-size: 13px; }
 .bma-contact { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 4px 0 12px; }
+.bma-contact-row { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; }
+.bma-contact-row .bma-contact-line { white-space: nowrap; }
 .bma-contact-line { font-weight: 600; color: var(--ds-ink); }
 .bma-brand { display: flex; justify-content: flex-start; margin: 2px 0 8px; }
 .bma-brand img { height: 104px; width: auto; display: block; }
@@ -541,8 +543,10 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
             el('div', { class: 'ds-fact', text: num(ITEMS.length) + ' رقم قطعة في الكتالوج' }),
             el('p', { class: 'ds-intro', text: 'ابحث برقم القطعة أو الرقم البديل أو اسمها، شوف التوفر، وابعت طلبك بالقطع اللي محتاجها. السعر بيتأكد مع BM Auto على واتساب.' }),
             el('div', { class: 'bma-contact' }, [
-                el('span', { class: 'bma-contact-line', text: SHOP_PHONE_TEXT }),
-                buttonLink('تواصل على واتساب', 'https://wa.me/' + SHOP_PHONE + '?text=' + encodeURIComponent('مساء الخير، عايز أستفسر عن قطعة غيار'), { compact: true, icon: 'whatsapp' }),
+                el('div', { class: 'bma-contact-row' }, [
+                    el('span', { class: 'bma-contact-line', text: SHOP_PHONE_TEXT }),
+                    buttonLink('تواصل على واتساب', 'https://wa.me/' + SHOP_PHONE + '?text=' + encodeURIComponent('مساء الخير، عايز أستفسر عن قطعة غيار'), { compact: true, icon: 'whatsapp' })
+                ]),
                 el('span', { class: 'bma-contact-line bma-ship-line' }, [truckIcon(), document.createTextNode('شحن خلال 24 ساعة')])
             ])
         ]);
