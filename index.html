@@ -607,7 +607,7 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
         if (item.x.length > 0) {
             section.appendChild(el('p', { class: 'ds-p', text: 'أرقام بديلة: ' + item.x.join('، ') }));
         }
-        section.appendChild(callout('السعر والشحن', 'السعر بيتأكد مع BM Auto على واتساب، والشحن يتحدد مع كل عميل حسب المكان.', 'note'));
+        section.appendChild(callout('السعر والشحن', 'السعر والشحن يتم تحديده عن طريق التواصل عبر الواتس أو تليفونيا', 'note'));
         return section;
     }
 
@@ -675,7 +675,6 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
 
     function closingBlock() {
         return el('footer', { class: 'ds-closing' }, [
-            el('div', { text: 'الاستفسار بيتبعت على واتساب، ومفيش دفع أونلاين ولا حجز مخزون من الصفحة. الأسعار والتوفر النهائي بيتأكدوا مع BM Auto.' }),
             el('div', { style: 'margin-top:6px;font-size:12px', text: BUILD_STAMP })
         ]);
     }
