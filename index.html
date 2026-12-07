@@ -554,7 +554,7 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
 
     function catalogBlock() {
         var list = results();
-        var section = group('الكتالوج', null);
+        var section = el('section', { class: 'ds-group' });
 
         section.appendChild(textField('bma-q', 'ابحث برقم القطعة أو اسمها أو موديلها أو ماركتها', state.query, function (value) {
             state.query = value;
