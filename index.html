@@ -177,6 +177,7 @@ body {
 
 .bma-cart-icon { width: 16px; height: 16px; flex: 0 0 auto; }
 .bma-send-icon { width: 16px; height: 16px; flex: 0 0 auto; }
+.bma-truck-icon { width: 15px; height: 15px; flex: 0 0 auto; vertical-align: -2px; }
 .bma-dock .bma-cart-icon { width: 15px; height: 15px; }
 .bma-dock .ds-btn { white-space: nowrap; }
 /* primary action: brand blue taken from the car mark in the logo (#033a63) */
@@ -464,6 +465,19 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
         return node;
     }
 
+    function truckIcon() {
+        var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('class', 'bma-truck-icon');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('focusable', 'false');
+        var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('fill', 'currentColor');
+        path.setAttribute('d', 'M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z');
+        svg.appendChild(path);
+        return svg;
+    }
+
     function sendIcon() {
         var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         svg.setAttribute('viewBox', '0 0 24 24');
@@ -527,7 +541,7 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
             el('div', { class: 'ds-fact', text: num(ITEMS.length) + ' رقم قطعة في الكتالوج' }),
             el('p', { class: 'ds-intro', text: 'ابحث برقم القطعة أو الرقم البديل أو اسمها، شوف التوفر، وابعت طلبك بالقطع اللي محتاجها. السعر بيتأكد مع BM Auto على واتساب.' }),
             el('div', { class: 'bma-contact' }, [
-                el('span', { class: 'bma-contact-line', text: SHOP_PHONE_TEXT + ' — شحن خلال 24 ساعة' }),
+                el('span', { class: 'bma-contact-line' }, [truckIcon(), document.createTextNode(SHOP_PHONE_TEXT + ' — شحن خلال 24 ساعة')]),
                 buttonLink('تواصل على واتساب', 'https://wa.me/' + SHOP_PHONE + '?text=' + encodeURIComponent('مساء الخير، عايز أستفسر عن قطعة غيار'), { compact: true, icon: 'whatsapp' })
             ])
         ]);
