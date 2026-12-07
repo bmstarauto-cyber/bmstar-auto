@@ -227,10 +227,6 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
         chosenBrand: '',
         cart: [],
         step: 'browse',
-        name: '',
-        phone: '',
-        address: '',
-        tried: false,
         waBlocked: false,
         imgFailed: false,
         imgLoaded: false
@@ -384,26 +380,10 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
         }).filter(Boolean);
     }
 
-    function phoneClean() {
-        return state.phone
-            .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
-            .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06f0); })
-            .replace(/[^\d+]/g, '')
-            .replace(/^\+?20/, '0')
-            .replace(/^0020/, '0');
-    }
-
-    function formOk() {
-        return state.name.trim().length >= 2 && /^01[0125]\d{8}$/.test(phoneClean()) && state.address.trim().length >= 3;
-    }
-
     function orderMessage() {
         var lines = cartLines();
         return [
             'استفسار قطع غيار من موقع BM Auto',
-            'الاسم: ' + state.name.trim(),
-            'التليفون: ' + phoneClean(),
-            'العنوان: ' + state.address.trim(),
             '',
             'القطع المطلوبة:'
         ].concat(lines.map(function (line, index) {
@@ -678,21 +658,7 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
             ]);
         })));
 
-        section.appendChild(textField('bma-name', 'الاسم', state.name, function (value) {
-            state.name = value; render({ keepFocus: 'bma-name' });
-        }));
-        section.appendChild(textField('bma-phone', 'رقم الموبايل', state.phone, function (value) {
-            state.phone = value; render({ keepFocus: 'bma-phone' });
-        }, 'tel'));
-        section.appendChild(textField('bma-address', 'العنوان', state.address, function (value) {
-            state.address = value; render({ keepFocus: 'bma-address' });
-        }));
-
-        if (state.tried && !formOk()) {
-            section.appendChild(callout('ناقص بيانات', 'محتاجين اسمك (حرفين على الأقل)، ورقم موبايل مصري صحيح يبدأ بـ 01، وأي عنوان قصير يقول المكان.', 'danger'));
-        }
-
-        section.appendChild(el('p', { class: 'ds-p', text: 'اكتب بياناتك ودوس "طلب" — هيفتح واتساب والطلب مكتوب وجاهز تبعته على ' + SHOP_PHONE_TEXT + '.' }));
+        section.appendChild(el('p', { class: 'ds-p', text: 'دوس "طلب" — هيفتح واتساب والطلب مكتوب وجاهز تبعته على ' + SHOP_PHONE_TEXT + '.' }));
 
         section.appendChild(el('div', { class: 'bma-actions' }, [
             button('طلب', 'primary', startWhatsApp, { id: 'bma-order' }),
@@ -825,9 +791,7 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
     }
 
     function startWhatsApp() {
-        state.tried = true;
         state.waBlocked = false;
-        if (!formOk()) { render(); return; }
         var opened = window.open(whatsappHref(), '_blank');
         if (!opened) state.waBlocked = true;
         render();
