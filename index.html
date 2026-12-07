@@ -176,6 +176,8 @@ body {
 .bma-wa-icon { width: 16px; height: 16px; flex: 0 0 auto; }
 
 .bma-cart-icon { width: 16px; height: 16px; flex: 0 0 auto; }
+.bma-dock .bma-cart-icon { width: 15px; height: 15px; }
+.bma-dock .ds-btn { white-space: nowrap; }
 /* primary action: brand blue taken from the car mark in the logo (#033a63) */
 .bma-add-btn { background: #033a63; border-color: #033a63; color: #fff; }
 
@@ -701,7 +703,7 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
             button(state.step === 'cart' ? 'رجع للكتالوج' : (count > 0 ? 'افتح السلة' : 'السلة'),
                 count > 0 ? 'primary' : 'secondary',
                 function () { goStep(state.step === 'cart' ? 'browse' : 'cart'); },
-                { compact: true })
+                { compact: true, icon: 'cart' })
         ];
     }
 
