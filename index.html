@@ -510,7 +510,7 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
         var activeFilters = (state.family ? 1 : 0) + (state.brand ? 1 : 0) + (state.model ? 1 : 0) + (state.inStockOnly ? 0 : 1);
 
         section.appendChild(el('div', { class: 'bma-filterbar' }, [
-            button(activeFilters > 0 ? 'الفلاتر (' + activeFilters + ')' : 'الفلاتر', 'secondary', function () {
+            button(activeFilters > 0 ? 'تصفية - Filter (' + activeFilters + ')' : 'تصفية - Filter', 'secondary', function () {
                 state.showFilters = !state.showFilters;
                 render();
             }, { compact: true }),
