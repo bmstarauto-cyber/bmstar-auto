@@ -672,7 +672,7 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
         section.id = 'bma-cart';
 
         if (lines.length === 0) {
-            section.appendChild(callout('السلة فاضية', 'اختار قطعة من الكتالوج وابدأ الطلب.', 'note'));
+            section.appendChild(callout('السلة فاضية', 'اختار القطعة من الكتالوج وابدأ الطلب.', 'note'));
             section.appendChild(el('div', { class: 'bma-actions' }, [
                 button('رجع للكتالوج', 'secondary', function () { goStep('browse'); })
             ]));
@@ -724,7 +724,7 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
         var title = count > 0 ? 'السلة: ' + count + (count === 1 ? ' قطعة' : ' قطع') : 'السلة فاضية';
         var sub = count > 0
             ? lines[0].item.ar + (count > 1 ? ' +' + (count - 1) : '')
-            : 'اختار قطعة من الكتالوج وابدأ الطلب';
+            : 'اختار القطعة من الكتالوج وابدأ الطلب';
         return [
             el('div', { class: 'bma-dock-text' }, [
                 el('span', { class: 'bma-dock-title', text: title }),
