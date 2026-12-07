@@ -401,10 +401,10 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
             '',
             'القطع المطلوبة:'
         ].concat(lines.map(function (line, index) {
-            return (index + 1) + ') ' + line.item.oe + ' — ' + line.item.ar + ' | ' + line.option.n;
+            return (index + 1) + '. ' + line.item.oe + ' — ' + line.item.ar + ' — ' + line.option.n;
         })).concat([
             '',
-            'محتاج أعرف السعر والتوفر و الشحن.'
+            'محتاج أعرف السعر والتوفر والشحن.'
         ]).join('\n');
     }
 
