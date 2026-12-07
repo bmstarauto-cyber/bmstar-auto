@@ -176,6 +176,7 @@ body {
 .bma-wa-icon { width: 16px; height: 16px; flex: 0 0 auto; }
 
 .bma-cart-icon { width: 16px; height: 16px; flex: 0 0 auto; }
+.bma-send-icon { width: 16px; height: 16px; flex: 0 0 auto; }
 .bma-dock .bma-cart-icon { width: 15px; height: 15px; }
 .bma-dock .ds-btn { white-space: nowrap; }
 /* primary action: brand blue taken from the car mark in the logo (#033a63) */
@@ -458,8 +459,22 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
         if (extra && extra.id) attrs.id = extra.id;
         var node = el('button', attrs);
         if (extra && extra.icon === 'cart') node.appendChild(cartIcon());
+        if (extra && extra.icon === 'send') node.appendChild(sendIcon());
         if (label) node.appendChild(document.createTextNode(label));
         return node;
+    }
+
+    function sendIcon() {
+        var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('class', 'bma-send-icon');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('focusable', 'false');
+        var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('fill', 'currentColor');
+        path.setAttribute('d', 'M2.01 21L23 12 2.01 3 2 10l15 2-15 2z');
+        svg.appendChild(path);
+        return svg;
     }
 
     function whatsappIcon() {
@@ -663,7 +678,7 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
         section.appendChild(el('p', { class: 'ds-p', text: 'دوس "طلب" — هيفتح واتساب والطلب مكتوب وجاهز تبعته على ' + SHOP_PHONE_TEXT + '.' }));
 
         section.appendChild(el('div', { class: 'bma-actions' }, [
-            button('طلب', 'primary', startWhatsApp, { id: 'bma-order' }),
+            button('طلب', 'primary', startWhatsApp, { id: 'bma-order', icon: 'send' }),
             button('انسخ الطلب', 'secondary', function (event) {
                 var btn = event.currentTarget;
                 copyOrder(function () { btn.textContent = 'اتنسخ ✓'; });
