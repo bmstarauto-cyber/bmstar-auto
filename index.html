@@ -408,18 +408,30 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
 
     /* ---------------- components ---------------- */
 
-    function textField(id, label, value, onInput, type) {
+    function textField(id, label, value, onInput, type, extra) {
+        // A plain text field for phone-like input, but never a field the phone's
+        // keyboard treats as a secret: no autocomplete="off", no password-ish
+        // attributes, so the keyboard keeps its suggestions and autocorrect.
+        var attrs = {
+            class: 'ds-input',
+            id: id,
+            name: id,
+            type: type || 'text',
+            value: value,
+            autocomplete: 'on',
+            autocapitalize: 'none',
+            autocorrect: 'on',
+            spellcheck: 'false',
+            inputmode: type === 'tel' ? 'tel' : 'search',
+            enterkeyhint: 'search',
+            oninput: function (event) { onInput(event.target.value); }
+        };
+        if (extra) {
+            Object.keys(extra).forEach(function (key) { attrs[key] = extra[key]; });
+        }
         return el('label', { class: 'ds-field', for: id }, [
             el('span', { class: 'ds-field-label', text: label }),
-            el('input', {
-                class: 'ds-input',
-                id: id,
-                type: type || 'text',
-                value: value,
-                autocomplete: 'off',
-                inputmode: type === 'tel' ? 'tel' : null,
-                oninput: function (event) { onInput(event.target.value); }
-            })
+            el('input', attrs)
         ]);
     }
 
@@ -562,7 +574,7 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
             state.query = value;
             state.limit = 24;
             render({ keepFocus: 'bma-q' });
-        }));
+        }, 'search', { role: 'searchbox', 'aria-label': 'ابحث برقم القطعة أو اسمها أو موديلها أو ماركتها' }));
 
         var activeFilters = (state.family ? 1 : 0) + (state.brand ? 1 : 0) + (state.model ? 1 : 0) + (state.inStockOnly ? 0 : 1);
 
