@@ -601,7 +601,7 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
             button('أضف إلى السلة', 'primary', function () {
                 if (chosen && chosen.av) addToCart(item, chosen);
             }, { disabled: !chosen || !chosen.av }),
-            button('رجع للكتالوج', 'ghost', function () { state.openOe = null; render(); })
+            button('رجع للكتالوج', 'ghost', goBack)
         ]));
 
         if (item.x.length > 0) {
@@ -708,6 +708,56 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
         render();
     }
 
+    /* ---------------- history (phone back button) ---------------- */
+
+    function routeNow() {
+        return { step: state.step, oe: state.openOe };
+    }
+
+    function routeHash() {
+        if (state.step === 'cart') return '#cart';
+        if (state.openOe) return '#part=' + encodeURIComponent(state.openOe);
+        return '#';
+    }
+
+    function pushRoute() {
+        try { window.history.pushState(routeNow(), '', routeHash()); } catch (error) { /* no history */ }
+    }
+
+    function applyRoute(route) {
+        var next = route || { step: 'browse', oe: null };
+        state.step = next.step === 'cart' ? 'cart' : 'browse';
+        state.openOe = next.oe || null;
+        if (state.openOe) {
+            var item = ITEMS.filter(function (entry) { return entry.oe === state.openOe; })[0];
+            var firstAvailable = (item && item.b.filter(function (b) { return b.av; })[0]) || (item && item.b[0]);
+            state.chosenBrand = firstAvailable ? firstAvailable.n : '';
+            state.imgFailed = false;
+            state.imgLoaded = false;
+        }
+        render();
+        var scroller = document.getElementById('bma-scroll');
+        if (scroller) scroller.scrollTop = 0;
+    }
+
+    function goBack() {
+        var current = window.history.state;
+        if (current && (current.oe || current.step === 'cart')) {
+            window.history.back();
+            return;
+        }
+        applyRoute({ step: 'browse', oe: null });
+    }
+
+    function initHistory() {
+        try {
+            window.history.replaceState({ step: 'browse', oe: null }, '', window.location.pathname + window.location.search);
+        } catch (error) { /* no history */ }
+        window.addEventListener('popstate', function (event) { applyRoute(event.state); });
+        var match = /^#part=(.+)$/.exec(window.location.hash || '');
+        if (match) openProduct(decodeURIComponent(match[1]));
+    }
+
     function openProduct(oe) {
         var item = ITEMS.filter(function (entry) { return entry.oe === oe; })[0];
         var firstAvailable = (item && item.b.filter(function (b) { return b.av; })[0]) || (item && item.b[0]);
@@ -716,6 +766,7 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
         state.imgLoaded = false;
         state.openOe = oe;
         state.step = 'browse';
+        pushRoute();
         render();
         var scroller = document.getElementById('bma-scroll');
         if (scroller) scroller.scrollTop = 0;
@@ -724,6 +775,7 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
     function goStep(next) {
         state.step = next;
         state.openOe = null;
+        pushRoute();
         render();
         window.requestAnimationFrame(function () {
             var target = next === 'cart' ? document.getElementById('bma-cart') : null;
@@ -808,6 +860,7 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
             ITEMS = window.__CATALOG__;
             prepare();
             render();
+            initHistory();
             return;
         }
         fetch('./catalog.json', { cache: 'no-cache' })
@@ -819,6 +872,7 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
                 ITEMS = data;
                 prepare();
                 render();
+                initHistory();
             })
             .catch(function (error) {
                 card.textContent = '';
