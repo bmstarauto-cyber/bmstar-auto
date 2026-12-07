@@ -597,9 +597,12 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
         ]);
     }
 
+    // Any number of characters searches; the list itself is capped at MAX_ROWS.
+    var MAX_ROWS = 150;
+
     function runSearch() {
         state.submitted = (state.query || '').trim();
-        state.limit = 24;
+        state.limit = MAX_ROWS;
         render({ keepFocus: 'bma-q' });
     }
 
@@ -658,10 +661,10 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
         // The result counter only earns its place once the search is specific:
         // it shows from four characters typed, and stays hidden for 0-3.
         if ((state.submitted || '').trim().length >= 4) {
-            section.appendChild(el('p', { class: 'ds-p', text: num(list.length) + ' قطعة مطابقة' }));
+            section.appendChild(el('p', { class: 'ds-p', text: list.length > MAX_ROWS ? 'أكتر من ' + num(MAX_ROWS) + ' قطعة مطابقة' : num(list.length) + ' قطعة مطابقة' }));
         }
 
-        var rows = el('div', { class: 'bma-list' }, list.slice(0, state.limit).map(function (item) {
+        var rows = el('div', { class: 'bma-list' }, list.slice(0, MAX_ROWS).map(function (item) {
             var chassis = modelTokens(item).slice(0, 3).join(' ');
             return el('button', { type: 'button', class: 'bma-row', onclick: function () { openProduct(item.oe); } }, [
                 thumb(item),
@@ -677,11 +680,6 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
         }));
         section.appendChild(rows);
 
-        if (list.length > state.limit) {
-            section.appendChild(button('اعرض المزيد', 'secondary', function () {
-                state.limit += 24; render();
-            }));
-        }
         if (list.length === 0) {
             section.appendChild(callout('مفيش نتايج', 'جرّب رقمًا أقصر أو اسم القطعة من غير الماركة.', 'note'));
         }
