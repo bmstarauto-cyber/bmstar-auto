@@ -175,6 +175,10 @@ body {
 
 .bma-wa-icon { width: 16px; height: 16px; flex: 0 0 auto; }
 
+.bma-cart-icon { width: 16px; height: 16px; flex: 0 0 auto; }
+/* primary action: brand blue taken from the car mark in the logo (#033a63) */
+.bma-add-btn { background: #033a63; border-color: #033a63; color: #fff; }
+
 </style>
 </head>
 <body>
@@ -447,16 +451,33 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
         ]);
     }
 
+    function cartIcon() {
+        var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('class', 'bma-cart-icon');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('focusable', 'false');
+        var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('fill', 'currentColor');
+        path.setAttribute('d', 'M7 4h-2l-1 2h2l3.6 7.59-1.35 2.44c-.15.28-.25.6-.25.97 0 1.1.9 2 2 2h12v-2H9.42c-.14 0-.25-.11-.25-.25l.03-.12L10.1 15h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0022 6H6.21l-.94-2zM9 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z');
+        svg.appendChild(path);
+        return svg;
+    }
+
     function button(label, variant, onClick, extra) {
         var attrs = {
             type: 'button',
-            class: 'ds-btn ds-btn-' + variant + (extra && extra.compact ? ' ds-btn-compact' : ''),
-            text: label,
+            class: 'ds-btn ds-btn-' + variant
+                + (extra && extra.compact ? ' ds-btn-compact' : '')
+                + (extra && extra.className ? ' ' + extra.className : ''),
             onclick: onClick
         };
         if (extra && extra.disabled) attrs.disabled = true;
         if (extra && extra.id) attrs.id = extra.id;
-        return el('button', attrs);
+        var node = el('button', attrs);
+        if (extra && extra.icon === 'cart') node.appendChild(cartIcon());
+        if (label) node.appendChild(document.createTextNode(label));
+        return node;
     }
 
     function whatsappIcon() {
@@ -618,7 +639,7 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
         section.appendChild(el('div', { class: 'bma-actions' }, [
             button('أضف إلى السلة', 'primary', function () {
                 if (chosen && chosen.av) addToCart(item, chosen);
-            }, { disabled: !chosen || !chosen.av }),
+            }, { disabled: !chosen || !chosen.av, icon: 'cart', className: 'bma-add-btn' }),
             button('رجع للكتالوج', 'ghost', goBack)
         ]));
 
