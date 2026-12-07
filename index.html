@@ -187,7 +187,34 @@ body {
 /* primary action: brand blue taken from the car mark in the logo (#033a63) */
 .bma-add-btn { background: #033a63; border-color: #033a63; color: #fff; }
 
+/* ---------- crawlable catalogue index + part pages ---------- */
+.bma-index-line { margin: 10px 0 0; }
+.bma-index-line a { color: var(--ds-teal); font-weight: 600; text-decoration: none; }
+.bma-index-line a:hover { text-decoration: underline; }
+a.ds-btn { text-decoration: none; }
+.bma-crumb { color: var(--ds-ink-2); font-size: 13px; text-decoration: none; }
+.bma-crumb:hover { text-decoration: underline; }
+.bma-part-h1 { font-size: 21px; line-height: 1.4; margin: 6px 0 4px; font-weight: 700; }
+.bma-part-h1 .bma-oe { font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+.bma-part-en { color: var(--ds-ink-2); font-size: 14px; margin: 0 0 4px; direction: ltr; text-align: right; }
+.bma-related { display: flex; flex-direction: column; gap: 0; }
+.bma-related a { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--ds-hairline); color: var(--ds-ink); text-decoration: none; font-size: 14px; }
+.bma-related a:hover .bma-related-name { color: var(--ds-teal); }
+.bma-related-name { flex: 1 1 auto; }
+.bma-related-oe { color: var(--ds-ink-2); font-size: 13px; font-variant-numeric: tabular-nums; }
+.bma-cat-group { margin-top: 18px; }
+.bma-cat-list { columns: 1; }
+.bma-cat-list a { display: block; padding: 6px 0; border-bottom: 1px solid var(--ds-hairline); color: var(--ds-ink); text-decoration: none; font-size: 14px; }
+.bma-cat-list a:hover { color: var(--ds-teal); }
+.bma-cat-oe { color: var(--ds-ink-2); font-size: 13px; }
+
+/* ---------- search row: field + visible بحث button ---------- */
+.bma-searchrow { display: flex; gap: 8px; align-items: flex-end; }
+.bma-searchrow .ds-field { flex: 1 1 auto; min-width: 0; margin: 12px 0; }
+.bma-searchbtn { flex: 0 0 auto; min-height: 46px; margin-bottom: 12px; padding: 0 18px; }
+
 </style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"AutoPartsStore","@id":"https://bmstar-auto.com/#shop","name":"BM Auto","alternateName":"BMSTAR-AUTO","url":"https://bmstar-auto.com/","image":"https://bmstar-auto.com/logo.png","logo":"https://bmstar-auto.com/logo.png","telephone":"+201020074876","description":"قطع غيار BMW و MINICOOPER أصلية وبديلة: كتالوج بأرقام القطع، شوف التوفر، وابعت طلبك على واتساب.","address":{"@type":"PostalAddress","addressCountry":"EG"},"areaServed":{"@type":"Country","name":"مصر"},"currenciesAccepted":"EGP","sameAs":["https://wa.me/201020074876"]},{"@type":"WebSite","@id":"https://bmstar-auto.com/#website","url":"https://bmstar-auto.com/","name":"BM Auto","inLanguage":"ar","publisher":{"@id":"https://bmstar-auto.com/#shop"}}]}</script>
 </head>
 <body>
 <div class="bma-app">
@@ -229,6 +256,7 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
 
     var state = {
         query: '',
+        submitted: '',
         family: '',
         brand: '',
         model: '',
@@ -367,7 +395,7 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
     /* ---------------- derived data ---------------- */
 
     function results() {
-        var trimmed = state.query.trim();
+        var trimmed = (state.submitted || '').trim();
         var scored = ITEMS.map(function (item, index) {
             return { item: item, index: index, points: trimmed ? score(item, index, trimmed) : 1 };
         }).filter(function (row) { return row.points > 0; });
@@ -569,15 +597,35 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
         ]);
     }
 
+    function runSearch() {
+        state.submitted = (state.query || '').trim();
+        state.limit = 24;
+        render({ keepFocus: 'bma-q' });
+    }
+
     function catalogBlock() {
-        var list = results();
+        var searched = (state.submitted || '').trim().length > 0;
+        var list = searched ? results() : [];
         var section = el('section', { class: 'ds-group' });
 
-        section.appendChild(textField('bma-q', 'ابحث برقم القطعة أو اسمها أو موديلها أو ماركتها', state.query, function (value) {
-            state.query = value;
-            state.limit = 24;
-            render({ keepFocus: 'bma-q' });
-        }, 'search', { role: 'searchbox', 'aria-label': 'ابحث برقم القطعة أو اسمها أو موديلها أو ماركتها' }));
+        section.appendChild(el('div', { class: 'bma-searchrow' }, [
+            textField('bma-q', 'ابحث برقم القطعة أو اسمها أو موديلها أو ماركتها', state.query, function (value) {
+                // Nothing changes while typing: the results only appear on بحث or Enter.
+                state.query = value;
+            }, 'search', {
+                role: 'searchbox',
+                'aria-label': 'ابحث برقم القطعة أو اسمها أو موديلها أو ماركتها',
+                onkeydown: function (event) {
+                    if (event.key === 'Enter') { event.preventDefault(); runSearch(); }
+                }
+            }),
+            button('بحث', 'primary', runSearch, { className: 'bma-searchbtn' })
+        ]));
+
+        if (!searched) {
+            section.appendChild(callout('ابحث عن قطعتك', 'اكتب رقم القطعة أو اسمها في الخانة فوق واضغط «بحث» — أو اضغط Enter.', 'note'));
+            return section;
+        }
 
         var activeFilters = (state.family ? 1 : 0) + (state.brand ? 1 : 0) + (state.model ? 1 : 0) + (state.inStockOnly ? 0 : 1);
 
@@ -609,7 +657,7 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
 
         // The result counter only earns its place once the search is specific:
         // it shows from four characters typed, and stays hidden for 0-3.
-        if ((state.query || '').trim().length >= 4) {
+        if ((state.submitted || '').trim().length >= 4) {
             section.appendChild(el('p', { class: 'ds-p', text: num(list.length) + ' قطعة مطابقة' }));
         }
 
@@ -699,6 +747,10 @@ window.__CATALOG__ = [{"oe":"17127518615","ar":"Tكونكتور مشترك حر�
                 if (chosen && chosen.av) addToCart(item, chosen);
             }, { disabled: !chosen || !chosen.av, icon: 'cart', className: 'bma-add-btn' }),
             button('رجع للكتالوج', 'ghost', goBack)
+        ]));
+
+        section.appendChild(el('p', { class: 'ds-p' }, [
+            el('a', { class: 'bma-crumb', href: '/p/' + encodeURIComponent(item.oe) + '/', text: 'صفحة القطعة على الموقع ↗' })
         ]));
 
         if (item.x.length > 0) {
