@@ -303,11 +303,11 @@ gtag('config', 'G-8CGF47W5YD');
 {desc_section}
 {alt_html}
 {chips}
+{rel_html}
 <div class="actions">
 <a class="btn btn-wa" href="{wa}">{wa_icon} اطلب على واتساب</a>
 <a class="btn btn-fb" href="{fb}" target="_blank" rel="noopener noreferrer">{fb_icon} صفحتنا على فيسبوك</a>
 </div>
-{rel_html}
 </main>
 <footer>
 <a href="/">الرئيسية</a> · <a href="/shipping/">الشحن والتوصيل</a><br />
@@ -385,13 +385,80 @@ def main():
         slugs[it['oe']] = s
         names[it['oe']] = it['ar']
 
-    # related links: last 8 already-generated items in the same family
-    by_fam, rel_map = {}, {}
-    for it in items:
-        f = fam_of(it['model'])
-        lst = by_fam.setdefault(f, [])
-        rel_map[it['oe']] = [o for o in lst if o != it['oe']][-8:]
-        lst.append(it['oe'])
+    # related links: shared model codes first, then same family; deterministic,
+    # 5-6 per page, and every page ends up with at least one inbound link
+    def _mtoks(m):
+        return [t.upper() for t in re.split(r'[/,،\s]+', (m or '')) if t]
+
+    oes = sorted(it['oe'] for it in items)
+    mt = {it['oe']: _mtoks(it['model']) for it in items}
+    fam = {it['oe']: fam_of(it['model']) for it in items}
+    ntok = {it['oe']: {w for w in re.split(r'\W+', (it['ar'] or '')) if len(w) >= 3} for it in items}
+    post = {}
+    for o in oes:
+        for t in set(mt[o]):
+            if any(c.isdigit() for c in t):
+                post.setdefault(t, []).append(o)
+    fam_list = {}
+    for o in oes:
+        fam_list.setdefault(fam[o], []).append(o)
+
+    def _score(a, b):
+        sb = set(mt[b])
+        sc = 0
+        for t in set(mt[a]):
+            if t in sb:
+                sc += 10 if any(c.isdigit() for c in t) else 2
+        if fam[a] == fam[b]:
+            sc += 5
+        sc += min(5, len(ntok[a] & ntok[b]))
+        return sc
+
+    rel_map = {}
+    for o in oes:
+        cand = set(fam_list[fam[o]])
+        for t in set(mt[o]):
+            if any(c.isdigit() for c in t):
+                cand.update(post.get(t, []))
+        cand.discard(o)
+        ranked = sorted(cand, key=lambda c: (-_score(o, c), c))[:5]
+        if len(ranked) < 5:
+            for c in oes:
+                if c != o and c not in ranked:
+                    ranked.append(c)
+                    if len(ranked) == 5:
+                        break
+        rel_map[o] = ranked
+
+    inbound = {}
+    for lst in rel_map.values():
+        for t in lst:
+            inbound[t] = inbound.get(t, 0) + 1
+    orphans = [o for o in oes if not inbound.get(o)]
+    for x in orphans:
+        donors = sorted((d for d in oes if d != x), key=lambda d: (-_score(d, x), d))
+        placed = False
+        for d in donors:
+            if len(rel_map[d]) < 6 and x not in rel_map[d]:
+                rel_map[d].append(x)
+                inbound[x] = inbound.get(x, 0) + 1
+                placed = True
+                break
+        if placed:
+            continue
+        for d in donors:
+            if not rel_map[d]:
+                continue
+            weak = min(rel_map[d], key=lambda t: (_score(d, t), t))
+            if inbound.get(weak, 0) >= 2:
+                rel_map[d].remove(weak)
+                inbound[weak] -= 1
+                rel_map[d].append(x)
+                inbound[x] = inbound.get(x, 0) + 1
+                placed = True
+                break
+        if not placed:
+            raise SystemExit('ERROR: could not give %s an inbound link' % x)
 
     pages_dir = os.path.join(ROOT, 'p')
     os.makedirs(pages_dir, exist_ok=True)
