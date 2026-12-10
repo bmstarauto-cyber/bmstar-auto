@@ -201,7 +201,7 @@ def load_backup(path):
 
 # ---------- page rendering ----------
 
-def render_page(it, slug, rel, names, slugs, in_stock=True):
+def render_page(it, slug, rel, names, slugs, in_stock=True, cat_links=None, footer=''):
     oe, ar, en, model, photo, extra = it['oe'], it['ar'], it['en'], it['model'], it['photo'], it['extra']
     alt_nums = [t for t in alt_oe_tokens(en) if t != oe and t not in extra]
     if alt_nums:
@@ -253,6 +253,11 @@ def render_page(it, slug, rel, names, slugs, in_stock=True):
     intro = ('%s برقم OE %s لسيارات BMW و MINICOOPER%s. تحت تلاقي كل الأرقام البديلة والموديلات المتوافقة.'
              % (esc(name), esc(oe), mdl))
 
+    cat_html = ''
+    if cat_links:
+        cat_html = '<p class="catback">القسم: %s</p>' % ' · '.join(
+            '<a href="/cat/%s/">%s</a>' % (sl, esc(lbl)) for sl, lbl in cat_links)
+
     rel_html = ''
     if rel:
         rel_html = '<h2>قطع قريبة</h2><ul class="rel">' + ''.join(
@@ -287,7 +292,7 @@ gtag('config', 'G-8CGF47W5YD');
 <meta property="og:url" content="{url}" />
 {og_image}<meta property="og:locale" content="ar_EG" />
 <link rel="icon" href="/logo.png" />
-<link rel="stylesheet" href="/assets/part.css?v=8" />
+<link rel="stylesheet" href="/assets/part.css?v=9" />
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
@@ -304,15 +309,13 @@ gtag('config', 'G-8CGF47W5YD');
 {alt_html}
 {chips}
 {rel_html}
+{cat_html}
 <div class="actions">
 <a class="btn btn-wa" href="{wa}">{wa_icon} اطلب على واتساب</a>
 <a class="btn btn-fb" href="{fb}" target="_blank" rel="noopener noreferrer">{fb_icon} صفحتنا على فيسبوك</a>
 </div>
 </main>
-<footer>
-<a href="/">الرئيسية</a> · <a href="/shipping/">الشحن والتوصيل</a><br />
-BM Auto — قطع غيار BMW و MINICOOPER — المنصورة، الدقهلية
-</footer>
+{footer}
 </div>
 <script src="/assets/stock-badge.js?v=2" defer></script>
 </body>
@@ -330,7 +333,100 @@ BM Auto — قطع غيار BMW و MINICOOPER — المنصورة، الدقه�
         intro=intro, facts=''.join(facts), desc_section=desc_section,
         alt_html=alt_html, chips=chips,
         wa=esc(WA + quote(wa_txt)), wa_icon=WA_ICON, fb=FB, fb_icon=FB_ICON,
-        rel_html=rel_html)
+        rel_html=rel_html, cat_html=cat_html, footer=footer)
+
+
+PART_ORDER = [('تيل', 0), ('طنبورة', 0), ('ديسك', 0), ('فرامل', 0),
+              ('فلتر', 1), ('مرشح', 1),
+              ('ردياتير', 2), ('مبرد', 2), ('ثرموستات', 2), ('ترموستات', 2), ('خرطوم', 2),
+              ('قربة', 2), ('سربنتينة', 2), ('تبريد', 2), ('طلمبة مياه', 2), ('مروحة', 2),
+              ('مساعد', 3), ('مقص', 3), ('بارة', 3), ('صدادة', 3), ('سوستة', 3), ('بلية', 3),
+              ('وش سلندر', 4), ('جوان', 4), ('كرتيرة', 4), ('بستم', 4), ('كرنك', 4), ('كامة', 4),
+              ('صباب', 4), ('سير', 4), ('بلف', 4), ('بخاخ', 4), ('كويل', 4), ('بوجيه', 4),
+              ('سيكلون', 4), ('تاكيهات', 4)]
+
+
+def part_rank(ar_name):
+    a = (ar_name or '').lower()
+    for kw, r in PART_ORDER:
+        if kw in a:
+            return r
+    return 5
+
+
+def render_cat(cat, oes, slugs, names, stock, footer):
+    url = '%s/cat/%s/' % (SITE, cat['slug'])
+    title, desc, h1 = cat['title'], cat['meta'], cat['h1']
+    ld = {'@context': 'https://schema.org', '@type': 'CollectionPage', 'name': h1,
+          'description': desc, 'url': url, 'inLanguage': 'ar'}
+    shown = oes[:36]
+    if shown:
+        ld['mainEntity'] = {'@type': 'ItemList', 'numberOfItems': len(oes),
+                            'itemListElement': [{'@type': 'ListItem', 'position': i + 1,
+                                                 'url': '%s/p/%s/' % (SITE, slugs[o])}
+                                                for i, o in enumerate(shown)]}
+    body = '<p class="body">%s</p>' % esc(cat['intro'])
+    for head, paras in cat['sections']:
+        body += '<h2>%s</h2>' % esc(head) + ''.join('<p class="body">%s</p>' % esc(x) for x in paras)
+    items_html = ''.join(
+        '<li><a href="/p/%s/">%s<span>%s</span></a></li>' % (slugs[o], esc(names.get(o, '')), esc(o))
+        for o in shown)
+    more = ''
+    if len(oes) > len(shown):
+        more = ('<p class="body note">دي %d قطعة من أصل %d في القسم. لو مش لاقي حاجتك، ابعت رقم الـOE '
+                'على واتساب وأنا أقولك المتوفر.</p>' % (len(shown), len(oes)))
+    return '''<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8CGF47W5YD"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){{dataLayer.push(arguments);}}
+gtag('js', new Date());
+gtag('config', 'G-8CGF47W5YD');
+</script>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>{title}</title>
+<meta name="description" content="{desc}" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<link rel="canonical" href="{url}" />
+<meta name="theme-color" content="#f5f3ef" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="BM Auto" />
+<meta property="og:title" content="{title}" />
+<meta property="og:description" content="{desc}" />
+<meta property="og:url" content="{url}" />
+<meta property="og:locale" content="ar_EG" />
+<link rel="icon" href="/logo.png" />
+<link rel="stylesheet" href="/assets/part.css?v=9" />
+<script type="application/ld+json">{ld}</script>
+</head>
+<body>
+<div class="wrap">
+<header class="sitehead"><a class="brand" href="/"><img src="/logo.png" alt="BM Auto" width="57" height="44" /><span>BM Auto — قطع غيار BMW و MINICOOPER</span></a></header>
+<p class="topstrip">توصيل لكل محافظات مصر 🇪🇬</p>
+<main class="card">
+<h1>{h1}</h1>
+{body}
+<h2>قطع متوفرة في القسم</h2>
+<ul class="catlist">{items}</ul>
+{more}
+<div class="actions">
+<a class="btn btn-wa" href="{wa}">{wa_icon} اطلب على واتساب</a>
+<a class="btn btn-fb" href="{fb}" target="_blank" rel="noopener noreferrer">{fb_icon} صفحتنا على فيسبوك</a>
+</div>
+</main>
+{footer}
+</div>
+</body>
+</html>
+'''.format(title=esc(title), desc=esc(desc), url=url, h1=esc(h1), body=body,
+              ld=json.dumps(ld, ensure_ascii=False, separators=(',', ':')),
+              items=items_html, more=more,
+              wa=esc(WA + quote('استفسار قطع غيار من موقع BM Auto\n\nمحتاج أعرف التوفر والسعر والشحن.')),
+              wa_icon=WA_ICON, fb=FB, fb_icon=FB_ICON, footer=footer)
 
 
 def main():
@@ -472,6 +568,84 @@ def main():
         if not placed:
             raise SystemExit('ERROR: could not give %s an inbound link' % x)
 
+    # ---- category landing pages (content lives in data/cats.json)
+    cats = []
+    cats_path = os.path.join(ROOT, 'data', 'cats.json')
+    if os.path.isfile(cats_path):
+        try:
+            cats = json.load(open(cats_path, encoding='utf-8'))
+        except Exception as e:
+            sys.exit('ERROR: bad %s: %s' % (cats_path, e))
+
+    status = {}
+    for it in items:
+        qty = stock.get(it['oe'])
+        status[it['oe']] = 'in' if (qty is not None and qty > 0) else 'out'
+
+    part_cats = [c for c in cats if c.get('kind') == 'part']
+
+    def _rank(name):
+        n = (name or '').lower()
+        for i, c in enumerate(part_cats):
+            m = c.get('match') or {}
+            kws = [k.lower() for k in (m.get('keywords') or [])]
+            exc = [k.lower() for k in (m.get('exclude') or [])]
+            if any(k in n for k in kws) and not any(k in n for k in exc):
+                return i
+        return len(part_cats)
+
+    def _cat_members(cat):
+        m = cat.get('match') or {}
+        kind = m.get('kind')
+        toks = {t.upper() for t in (m.get('tokens') or '').split()}
+        kws = [k.lower() for k in (m.get('keywords') or [])]
+        exc = [k.lower() for k in (m.get('exclude') or [])]
+        out = []
+        for it in items:
+            model_ok = bool(set(mt[it['oe']]) & toks) if toks else True
+            name = (it['ar'] or '').lower()
+            part_ok = (any(k in name for k in kws) if kws else True) and not any(k in name for k in exc)
+            if kind == 'model' and model_ok:
+                out.append(it['oe'])
+            elif kind == 'part' and part_ok:
+                out.append(it['oe'])
+            elif kind == 'combo' and model_ok and part_ok:
+                out.append(it['oe'])
+        out.sort(key=lambda o: (0 if status.get(o) == 'in' else 1,
+                                _rank(names.get(o, '')), o))
+        return out
+
+    cat_members = {c['slug']: _cat_members(c) for c in cats}
+    item_cats = {}
+    for c in cats:
+        if c.get('kind') == 'combo':
+            continue
+        for o in cat_members[c['slug']]:
+            item_cats.setdefault(o, []).append((c['slug'], c['label']))
+    for o in item_cats:
+        lst = item_cats[o]
+        lst.sort(key=lambda t: (0 if t[0] in {c['slug'] for c in cats if c.get('kind') == 'part'} else 1, t[0]))
+        item_cats[o] = lst[:3]
+
+    cat_links_html = ' · '.join('<a href="/cat/%s/">%s</a>' % (c['slug'], esc(c['label'])) for c in cats)
+    footer = ('<footer>\n<a href="/">الرئيسية</a> · <a href="/shipping/">الشحن والتوصيل</a><br />\n'
+              '<span class="cats">%s</span>\n'
+              'BM Auto — قطع غيار BMW و MINICOOPER — المنصورة، الدقهلية\n</footer>' % cat_links_html)
+
+    for rel_path in ('index.html', 'shipping/index.html', 'cairo/index.html', 'delta/index.html'):
+        fp = os.path.join(ROOT, rel_path)
+        if not os.path.isfile(fp):
+            continue
+        html = open(fp, encoding='utf-8').read()
+        span = '<span class="cats">%s</span>' % cat_links_html
+        if '<span class="cats">' in html:
+            html = re.sub(r'<span class="cats">.*?</span>', span, html, flags=re.S)
+        elif '</footer>' in html:
+            html = html.replace('</footer>', span + '\n</footer>', 1)
+        else:
+            continue
+        open(fp, 'w', encoding='utf-8').write(html)
+
     pages_dir = os.path.join(ROOT, 'p')
     os.makedirs(pages_dir, exist_ok=True)
     wanted = {slugs[it['oe']] for it in items}
@@ -485,12 +659,23 @@ def main():
         with open(os.path.join(d, 'index.html'), 'w', encoding='utf-8') as f:
             qty = stock.get(it['oe'])
             f.write(render_page(it, slugs[it['oe']], rel_map[it['oe']], names, slugs,
-                                in_stock=(qty is not None and qty > 0)))
+                                in_stock=(qty is not None and qty > 0),
+                                cat_links=item_cats.get(it['oe']), footer=footer))
 
-    status = {}
-    for it in items:
-        qty = stock.get(it['oe'])
-        status[it['oe']] = 'in' if (qty is not None and qty > 0) else 'out'
+    if cats:
+        cat_dir = os.path.join(ROOT, 'cat')
+        os.makedirs(cat_dir, exist_ok=True)
+        keep = {c['slug'] for c in cats}
+        for d in os.listdir(cat_dir):
+            if d not in keep:
+                shutil.rmtree(os.path.join(cat_dir, d), ignore_errors=True)
+        for c in cats:
+            oes_c = cat_members[c['slug']]
+            d = os.path.join(cat_dir, c['slug'])
+            os.makedirs(d, exist_ok=True)
+            with open(os.path.join(d, 'index.html'), 'w', encoding='utf-8') as f:
+                f.write(render_cat(c, oes_c, slugs, names, status, footer))
+
     os.makedirs(os.path.join(ROOT, 'data'), exist_ok=True)
     json.dump(status, open(os.path.join(ROOT, 'data', 'stock-status.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, sort_keys=True, indent=0)
@@ -502,6 +687,7 @@ def main():
             (SITE + '/cairo/', '0.9', 'monthly'),
             (SITE + '/delta/', '0.9', 'monthly')]
     urls += [('%s/p/%s/' % (SITE, slugs[it['oe']]), '0.6', 'monthly') for it in items]
+    urls += [('%s/cat/%s/' % (SITE, c['slug']), '0.7', 'weekly') for c in cats]
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u, pr, cf in urls:
