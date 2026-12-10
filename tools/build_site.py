@@ -252,7 +252,8 @@ def render_page(it, slug, rel, names, slugs):
 <header class="sitehead"><a class="brand" href="/"><img src="/logo.png" alt="BM Auto" width="57" height="44" /><span>BM Auto — قطع غيار BMW و MINICOOPER</span></a></header>
 <main class="card">
 <h1><span class="oe" dir="ltr">{oe}</span> — {name}</h1>
-{en_line}{badge}
+{badge}
+{en_line}
 {photo_html}<p class="body intro">{intro}</p>
 <dl class="facts">{facts}</dl>
 {desc_section}
@@ -279,8 +280,8 @@ BM Auto — قطع غيار BMW و MINICOOPER — المنصورة، الدقه�
         oe=esc(oe), name=esc(name),
         en_line=('<p class="en">%s</p>\n' % esc(en)) if en else '',
         badge=BADGE % esc(oe),
-        photo_html=('<figure class="photo"><img src="%s" alt="%s — %s" width="900" height="900" decoding="async" /></figure>\n'
-                    % (esc(photo), esc(name), esc(oe))) if photo else '',
+        photo_html=('<figure class="photo"><img src="%s" alt="%s — %s" width="900" height="%d" decoding="async" /></figure>\n'
+                    % (esc(photo), esc(name), esc(oe), 900 if placeholder else 675)) if photo else '',
         intro=intro, facts=''.join(facts), desc_section=desc_section,
         alt_html=alt_html, chips=chips,
         wa=esc(WA + quote(wa_txt)), wa_icon=WA_ICON, fb=FB, fb_icon=FB_ICON,
