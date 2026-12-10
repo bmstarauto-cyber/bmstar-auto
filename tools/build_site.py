@@ -627,23 +627,17 @@ def main():
         lst.sort(key=lambda t: (0 if t[0] in {c['slug'] for c in cats if c.get('kind') == 'part'} else 1, t[0]))
         item_cats[o] = lst[:3]
 
-    cat_links_html = ' · '.join('<a href="/cat/%s/">%s</a>' % (c['slug'], esc(c['label'])) for c in cats)
     footer = ('<footer>\n<a href="/">الرئيسية</a> · <a href="/shipping/">الشحن والتوصيل</a><br />\n'
-              '<span class="cats">%s</span>\n'
-              'BM Auto — قطع غيار BMW و MINICOOPER — المنصورة، الدقهلية\n</footer>' % cat_links_html)
+              'BM Auto — قطع غيار BMW و MINICOOPER — المنصورة، الدقهلية\n</footer>')
 
     for rel_path in ('index.html', 'shipping/index.html', 'cairo/index.html', 'delta/index.html'):
         fp = os.path.join(ROOT, rel_path)
         if not os.path.isfile(fp):
             continue
         html = open(fp, encoding='utf-8').read()
-        span = '<span class="cats">%s</span>' % cat_links_html
-        if '<span class="cats">' in html:
-            html = re.sub(r'<span class="cats">.*?</span>', span, html, flags=re.S)
-        elif '</footer>' in html:
-            html = html.replace('</footer>', span + '\n</footer>', 1)
-        else:
+        if '<span class="cats">' not in html:
             continue
+        html = re.sub(r'\n?<span class="cats">.*?</span>', '', html, flags=re.S)
         open(fp, 'w', encoding='utf-8').write(html)
 
     pages_dir = os.path.join(ROOT, 'p')
