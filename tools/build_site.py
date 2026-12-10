@@ -9,7 +9,8 @@ PURCHASE_LIST / STOCK), then rewrites:
     p/<slug>/index.html      one page per OE that has purchase history
     data/stock-status.json   {OE: "in"|"out"} from STOCK.STORE_1
     data/oe-slugs.json       {OE: slug}
-    sitemap.xml              home + shipping + cairo + delta + part pages
+    sm-87zsq08van.xml   home + shipping + cairo + delta + part pages
+                             (opaque filename; /sitemap.xml is deliberately gone)
 
 Never touched: index.html, shipping/, cairo/, delta/, assets/, photos/,
 logo.png, CNAME, robots.txt. Add OEs to data/exclude.json to keep them off
@@ -29,6 +30,7 @@ SITE = 'https://bmstar-auto.com'
 WA = 'https://wa.me/201020074876?text='
 FB = 'https://www.facebook.com/people/BM-Star-Auto/61579628433085/'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITEMAP_NAME = 'sm-87zsq08van.xml'
 TODAY = None  # set from --date or today
 
 WA_ICON = '<img class="ico" src="/assets/wa.svg" alt="" width="18" height="18" />'
@@ -393,7 +395,7 @@ def main():
         out.append('  <url><loc>%s</loc><lastmod>%s</lastmod><changefreq>%s</changefreq><priority>%s</priority></url>'
                    % (u, TODAY, cf, pr))
     out.append('</urlset>')
-    open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8').write('\n'.join(out) + '\n')
+    open(os.path.join(ROOT, SITEMAP_NAME), 'w', encoding='utf-8').write('\n'.join(out) + '\n')
 
     print('pages: %d' % len(items))
     print('out of stock: %d' % sum(1 for v in status.values() if v == 'out'))
