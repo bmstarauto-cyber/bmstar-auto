@@ -73,90 +73,78 @@ def pick_oe(record, fallback=None):
     return fallback
 
 
-def collect_oe_set(node, fallback_key=None):
-    """Return the set of OE numbers found anywhere inside node."""
-    found = set()
-    if isinstance(node, dict):
-        # {OE: {...}} shape
-        if node and all(isinstance(k, str) for k in node.keys()):
-            sample = next(iter(node.values()))
-            if not isinstance(sample, (dict, list)) or 'OE' not in (sample if isinstance(sample, dict) else {}):
-                found.update(k.strip() for k in node.keys() if isinstance(k, str))
-        for k, v in node.items():
-            if isinstance(v, (dict, list)):
-                found |= collect_oe_set(v, fallback_key=k)
-            else:
-                oe = pick_oe({k: v} if not isinstance(v, str) else v)
-                if oe:
-                    found.add(oe)
-    elif isinstance(node, list):
-        for row in node:
-            if isinstance(row, dict):
-                oe = pick_oe(row)
-                if oe:
-                    found.add(oe)
-                else:
-                    found |= collect_oe_set(row)
-            elif isinstance(row, str):
-                found.add(row.strip())
-    return {o for o in found if o}
-
-
-def stock_store1(backup):
-    """Return {OE: qty} for STORE_1 from the STOCK section."""
-    stock = backup.get('STOCK') or {}
+def local_id_to_oe(backup):
+    """LOCAL_ITEMS rows are keyed by an internal id; map id -> OE."""
+    li = backup.get('LOCAL_ITEMS') or {}
     out = {}
-
-    def scan(node, store_hint=None):
-        if isinstance(node, dict):
-            keys = {k.upper() for k in node.keys()}
-            if 'STORE_1' in keys:
-                for k, v in node.items():
-                    if k.upper() != 'STORE_1':
-                        continue
-                    if isinstance(v, dict):
-                        for oe, qty in v.items():
-                            try:
-                                out[str(oe).strip()] = float(qty)
-                            except (TypeError, ValueError):
-                                pass
-                    elif isinstance(v, (int, float, str)):
-                        if store_hint:
-                            try:
-                                out[str(store_hint).strip()] = float(v)
-                            except (TypeError, ValueError):
-                                pass
-                return
-            if store_hint:
-                # {OE: {STORE_1: qty}} shape
-                for k, v in node.items():
-                    if isinstance(v, dict) and any(str(kk).upper() == 'STORE_1' for kk in v.keys()):
-                        for kk, vv in v.items():
-                            if str(kk).upper() == 'STORE_1':
-                                try:
-                                    out[str(k).strip()] = float(vv)
-                                except (TypeError, ValueError):
-                                    pass
-                return
-            for k, v in node.items():
-                scan(v, store_hint=k)
-        elif isinstance(node, list):
-            for row in node:
-                if isinstance(row, dict):
-                    oe = pick_oe(row)
-                    qty = None
-                    for k, v in row.items():
-                        if str(k).upper() == 'STORE_1':
-                            qty = v
-                    if oe and qty is not None:
-                        try:
-                            out[oe] = float(qty)
-                        except (TypeError, ValueError):
-                            pass
-                    else:
-                        scan(row)
-    scan(stock)
+    if isinstance(li, dict):
+        for lid, row in li.items():
+            oe = pick_oe(row) if isinstance(row, dict) else None
+            if oe:
+                out[str(lid).strip()] = oe
     return out
+
+
+def purchased_oes(backup, id_map):
+    """OE numbers that appear in at least one purchase invoice."""
+    pl = None
+    for key in ('PURCHASE_LIST', 'PURCHASES', 'purchase_list'):
+        if isinstance(backup.get(key), (dict, list)) and backup[key]:
+            pl = backup[key]
+            break
+    if pl is None:
+        return set()
+    oes, ids = set(), set()
+    invoices = pl.values() if isinstance(pl, dict) else pl
+    for inv in invoices:
+        if not isinstance(inv, dict):
+            if isinstance(inv, str):
+                ids.add(inv.strip())
+            continue
+        items = inv.get('LIST_ITEMS') or inv.get('ITEMS') or inv.get('items')
+        if isinstance(items, dict):
+            ids.update(str(k).strip() for k in items.keys())
+        elif isinstance(items, list):
+            for row in items:
+                if isinstance(row, dict):
+                    lid = row.get('LOCAL_ID') or row.get('ID') or row.get('id')
+                    if lid is not None:
+                        ids.add(str(lid).strip())
+                    oe = pick_oe(row)
+                    if oe:
+                        oes.add(oe)
+        oe = pick_oe(inv)
+        if oe:
+            oes.add(oe)
+    for i in ids:
+        if i in id_map:
+            oes.add(id_map[i])
+    if not oes and not id_map:
+        oes = set(ids)
+    return {o for o in oes if o}
+
+
+def stock_by_oe(backup, id_map):
+    """STORE_1 quantities aggregated per OE (sum over local rows of the same OE)."""
+    stock = backup.get('STOCK') or {}
+    store1 = None
+    if isinstance(stock, dict):
+        for k, v in stock.items():
+            if str(k).upper() == 'STORE_1' and isinstance(v, dict):
+                store1 = v
+                break
+    if store1 is None:
+        return {}
+    by_oe = {}
+    for key, qty in store1.items():
+        key = str(key).strip()
+        oe = id_map.get(key, key)
+        try:
+            q = float(qty)
+        except (TypeError, ValueError):
+            continue
+        by_oe[oe] = by_oe.get(oe, 0.0) + q
+    return by_oe
 
 
 def load_backup(path):
@@ -169,14 +157,13 @@ def load_backup(path):
                 break
     if not isinstance(master, dict):
         sys.exit('ERROR: MASTER_DATA not found in %s' % path)
-    purchased = set()
-    for key in ('PURCHASE_LIST', 'PURCHASES', 'purchase_list'):
-        if key in backup and backup[key]:
-            purchased = collect_oe_set(backup[key])
-            break
+    id_map = local_id_to_oe(backup)
+    purchased = purchased_oes(backup, id_map)
     if not purchased:
         print('WARN: no PURCHASE_LIST found — every master item will get a page')
-    stock = stock_store1(backup)
+    stock = stock_by_oe(backup, id_map)
+    print('backup: master=%d local_items=%d purchased_oes=%d stock_oes=%d'
+          % (len(master), len(id_map), len(purchased), len(stock)))
     return master, purchased, stock
 
 
@@ -376,7 +363,7 @@ def main():
     status = {}
     for it in items:
         qty = stock.get(it['oe'])
-        status[it['oe']] = 'out' if (qty is not None and qty <= 0) else 'in'
+        status[it['oe']] = 'in' if (qty is not None and qty > 0) else 'out'
     os.makedirs(os.path.join(ROOT, 'data'), exist_ok=True)
     json.dump(status, open(os.path.join(ROOT, 'data', 'stock-status.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, sort_keys=True, indent=0)
