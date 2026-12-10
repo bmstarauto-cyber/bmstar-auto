@@ -349,6 +349,16 @@ def main():
         data = json.load(open(exclude_path, encoding='utf-8'))
         exclude = set(data if isinstance(data, list) else data.get('exclude', []))
 
+    # English descriptions live in the repo (data/desc-en.json), keyed by OE.
+    # The database's DESC_ENG is only a fallback for OEs missing from the mapping.
+    desc_en_path = os.path.join(ROOT, 'data', 'desc-en.json')
+    desc_en = {}
+    if os.path.isfile(desc_en_path):
+        try:
+            desc_en = json.load(open(desc_en_path, encoding='utf-8'))
+        except Exception as e:
+            sys.exit('ERROR: bad %s: %s' % (desc_en_path, e))
+
     master, purchased, stock = load_backup(backup_path)
 
     items = []
@@ -359,7 +369,9 @@ def main():
         if purchased and oe not in purchased:
             continue
         ar = (v.get('DESC_AR') or '').strip()
-        en = (v.get('DESC_ENG') or '').strip()
+        en = (desc_en.get(oe) or '').strip()
+        if not en:
+            en = (v.get('DESC_ENG') or '').strip()
         if en in ('-', '–', '—'):
             en = ''
         model = (v.get('MODEL') or '').strip()
