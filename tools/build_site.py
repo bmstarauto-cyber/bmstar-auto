@@ -33,7 +33,8 @@ TODAY = None  # set from --date or today
 
 WA_ICON = '<img class="ico" src="/assets/wa.svg" alt="" width="18" height="18" />'
 FB_ICON = '<img class="ico" src="/assets/fb.svg" alt="" width="18" height="18" />'
-BADGE = '<p class="stock-badge" id="stock-badge" data-oe="%s" hidden>غير متوفر حاليًا</p>'
+BADGE_IN = ('<p class="stock-badge is-in" id="stock-badge" data-oe="%s" data-stock="in">متوفر</p>')
+BADGE_OUT = ('<p class="stock-badge is-out" id="stock-badge" data-oe="%s" data-stock="out">غير متوفر حاليًا</p>')
 
 
 def esc(s):
@@ -169,7 +170,7 @@ def load_backup(path):
 
 # ---------- page rendering ----------
 
-def render_page(it, slug, rel, names, slugs):
+def render_page(it, slug, rel, names, slugs, in_stock=True):
     oe, ar, en, model, photo, extra = it['oe'], it['ar'], it['en'], it['model'], it['photo'], it['extra']
     url = '%s/p/%s/' % (SITE, slug)
     name = ar or ('قطعة غيار %s' % oe)
@@ -252,7 +253,7 @@ gtag('config', 'G-8CGF47W5YD');
 <meta property="og:url" content="{url}" />
 {og_image}<meta property="og:locale" content="ar_EG" />
 <link rel="icon" href="/logo.png" />
-<link rel="stylesheet" href="/assets/part.css?v=3" />
+<link rel="stylesheet" href="/assets/part.css?v=4" />
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
@@ -278,7 +279,7 @@ gtag('config', 'G-8CGF47W5YD');
 BM Auto — قطع غيار BMW و MINICOOPER — المنصورة، الدقهلية
 </footer>
 </div>
-<script src="/assets/stock-badge.js?v=1" defer></script>
+<script src="/assets/stock-badge.js?v=2" defer></script>
 </body>
 </html>
 '''.format(
@@ -287,7 +288,7 @@ BM Auto — قطع غيار BMW و MINICOOPER — المنصورة، الدقه�
         ld=json.dumps(ld, ensure_ascii=False, separators=(',', ':')),
         oe=esc(oe), name=esc(name),
         en_line=('<p class="en">%s</p>\n' % esc(en)) if en else '',
-        badge=BADGE % esc(oe),
+        badge=(BADGE_IN if in_stock else BADGE_OUT) % esc(oe),
         photo_html=('<figure class="photo"><img src="%s" alt="%s — %s" width="900" height="%d" decoding="async" /></figure>\n'
                     % (esc(photo), esc(name), esc(oe), 900 if placeholder else 675)) if photo else '',
         intro=intro, facts=''.join(facts), desc_section=desc_section,
@@ -367,7 +368,9 @@ def main():
         d = os.path.join(pages_dir, slugs[it['oe']])
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, 'index.html'), 'w', encoding='utf-8') as f:
-            f.write(render_page(it, slugs[it['oe']], rel_map[it['oe']], names, slugs))
+            qty = stock.get(it['oe'])
+            f.write(render_page(it, slugs[it['oe']], rel_map[it['oe']], names, slugs,
+                                in_stock=(qty is not None and qty > 0)))
 
     status = {}
     for it in items:

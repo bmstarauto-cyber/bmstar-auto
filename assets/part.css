@@ -42,4 +42,6 @@ footer a{color:var(--ink2)}
 .brand span{display:block;color:var(--ink)}
 @media (max-width:420px){.brand img{height:38px}.brand{font-size:12.5px;gap:8px}}
 .stock-badge{margin:6px 0 0;display:inline-block;background:#fdf4e7;border:1px solid #efdfc4;color:#8a5a12;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;line-height:1.6}
+.stock-badge.is-in{background:#eaf4f1;border-color:#cfe3dd;color:#0f6f5c}
+.stock-badge.is-out{background:#fdf4e7;border-color:#efdfc4;color:#8a5a12}
 .stock-badge[hidden]{display:none}
