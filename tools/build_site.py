@@ -367,7 +367,7 @@ def render_cat(cat, oes, slugs, names, stock, footer):
                                                 for i, o in enumerate(shown)]}
     body = '<p class="body">%s</p>' % esc(cat['intro'])
     for head, paras in cat['sections']:
-        body += '<h2>%s</h2>' % esc(head) + ''.join('<p class="body">%s</p>' % esc(x) for x in paras)
+        body += ''.join('<p class="body">%s</p>' % esc(x) for x in paras)
     items_html = ''.join(
         '<li><a href="/p/%s/">%s<span>%s</span></a></li>' % (slugs[o], esc(names.get(o, '')), esc(o))
         for o in shown)
