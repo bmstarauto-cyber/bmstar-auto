@@ -287,12 +287,13 @@ gtag('config', 'G-8CGF47W5YD');
 <meta property="og:url" content="{url}" />
 {og_image}<meta property="og:locale" content="ar_EG" />
 <link rel="icon" href="/logo.png" />
-<link rel="stylesheet" href="/assets/part.css?v=5" />
+<link rel="stylesheet" href="/assets/part.css?v=6" />
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
 <div class="wrap">
 <header class="sitehead"><a class="brand" href="/"><img src="/logo.png" alt="BM Auto" width="57" height="44" /><span>BM Auto — قطع غيار BMW و MINICOOPER</span></a></header>
+<p class="topstrip">توصيل لكل محافظات مصر 🇪🇬</p>
 <main class="card">
 <h1><span class="oe" dir="ltr">{oe}</span> — {name}</h1>
 {badge}
@@ -348,16 +349,6 @@ def main():
         data = json.load(open(exclude_path, encoding='utf-8'))
         exclude = set(data if isinstance(data, list) else data.get('exclude', []))
 
-    # English descriptions live in the repo (data/desc-en.json), keyed by OE.
-    # The database's DESC_ENG is only a fallback for OEs missing from the mapping.
-    desc_en_path = os.path.join(ROOT, 'data', 'desc-en.json')
-    desc_en = {}
-    if os.path.isfile(desc_en_path):
-        try:
-            desc_en = json.load(open(desc_en_path, encoding='utf-8'))
-        except Exception as e:
-            sys.exit('ERROR: bad %s: %s' % (desc_en_path, e))
-
     master, purchased, stock = load_backup(backup_path)
 
     items = []
@@ -368,9 +359,7 @@ def main():
         if purchased and oe not in purchased:
             continue
         ar = (v.get('DESC_AR') or '').strip()
-        en = (desc_en.get(oe) or '').strip()
-        if not en:
-            en = (v.get('DESC_ENG') or '').strip()
+        en = (v.get('DESC_ENG') or '').strip()
         if en in ('-', '–', '—'):
             en = ''
         model = (v.get('MODEL') or '').strip()

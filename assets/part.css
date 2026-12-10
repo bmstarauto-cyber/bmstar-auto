@@ -38,6 +38,7 @@ td.oe{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;font-
 footer{margin:18px 0 0;color:var(--ink2);font-size:12px;text-align:center;line-height:1.9}
 footer a{color:var(--ink2)}
 .sitehead{margin:0 0 12px;display:flex}
+.topstrip{margin:0 0 8px;text-align:center;font-size:13px;line-height:1.5;color:var(--ink2)}
 .brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-size:13px;font-weight:600;line-height:1.25;letter-spacing:0}
 .brand:link,.brand:visited,.brand:hover,.brand:active{color:var(--ink);text-decoration:none}
 .brand img{height:44px;width:auto;display:block;flex:0 0 auto}
