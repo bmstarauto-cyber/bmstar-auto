@@ -79,8 +79,7 @@ def alt_oe_tokens(s):
 def alt_oe_line(nums):
     if not nums:
         return ''
-    spans = '، '.join('<span dir="ltr">%s</span>' % esc(n) for n in nums)
-    return '<p class="alt-oe">أرقام بديلة: %s</p>\n' % spans
+    return '<p class="alt-oe">أرقام بديلة: <span dir="ltr">%s</span></p>\n' % '، '.join(esc(n) for n in nums)
 
 
 def fam_of(model):
