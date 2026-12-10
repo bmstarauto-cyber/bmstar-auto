@@ -9,6 +9,8 @@ body{background:var(--page);color:var(--ink);font-family:"Noto Sans Arabic","Seg
 h1{font-size:21px;line-height:1.45;margin:0 0 4px;font-weight:700}
 h1 .oe{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 .en{color:var(--ink2);font-size:13px;margin:0 0 14px;direction:ltr;text-align:right}
+.alt-oe{color:var(--ink2);font-size:14px;margin:0 0 14px}
+.alt-oe span{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 .photo{margin:0 0 16px}
 .photo img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
 dl.facts{margin:0 0 16px;padding:0;border-top:1px solid var(--line)}

@@ -53,6 +53,36 @@ def trim(s, n):
     return s if len(s) <= n else s[:n - 1].rsplit(' ', 1)[0] + '…'
 
 
+ALT_FILLER = {'also', 'and', 'or', 'too', 'al', 'alt', 'ref', 'no', 'extra'}
+
+
+def alt_oe_tokens(s):
+    """Numbers a description field was used to hold (e.g. "11157513903,11157503522 also")."""
+    s = (s or '').strip()
+    if not s or re.search(r'[\u0600-\u06FF]', s):
+        return []
+    toks, others = [], []
+    for p in [p for p in re.split(r'[,;،/\s]+', s) if p]:
+        if p.lower() in ALT_FILLER:
+            continue
+        if re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.\-]*', p) and re.search(r'\d', p) and len(p) >= 5:
+            toks.append(p)
+        else:
+            others.append(p)
+    if others or not toks:
+        return []
+    if len(toks) == 1 and not re.fullmatch(r'\d{6,}', toks[0]):
+        return []
+    return toks
+
+
+def alt_oe_line(nums):
+    if not nums:
+        return ''
+    spans = '، '.join('<span dir="ltr">%s</span>' % esc(n) for n in nums)
+    return '<p class="alt-oe">أرقام بديلة: %s</p>\n' % spans
+
+
 def fam_of(model):
     m = (model or '').upper()
     if 'MINI' in m:
@@ -174,6 +204,9 @@ def load_backup(path):
 
 def render_page(it, slug, rel, names, slugs, in_stock=True):
     oe, ar, en, model, photo, extra = it['oe'], it['ar'], it['en'], it['model'], it['photo'], it['extra']
+    alt_nums = [t for t in alt_oe_tokens(en) if t != oe and t not in extra]
+    if alt_nums:
+        en = ''
     url = '%s/p/%s/' % (SITE, slug)
     name = ar or ('قطعة غيار %s' % oe)
     title = trim('%s — %s | BM Auto' % (name, oe), 70)
@@ -255,7 +288,7 @@ gtag('config', 'G-8CGF47W5YD');
 <meta property="og:url" content="{url}" />
 {og_image}<meta property="og:locale" content="ar_EG" />
 <link rel="icon" href="/logo.png" />
-<link rel="stylesheet" href="/assets/part.css?v=4" />
+<link rel="stylesheet" href="/assets/part.css?v=5" />
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
@@ -264,7 +297,7 @@ gtag('config', 'G-8CGF47W5YD');
 <main class="card">
 <h1><span class="oe" dir="ltr">{oe}</span> — {name}</h1>
 {badge}
-{en_line}
+{en_line}{alt_line}
 {photo_html}<p class="body intro">{intro}</p>
 <dl class="facts">{facts}</dl>
 {desc_section}
@@ -290,6 +323,7 @@ BM Auto — قطع غيار BMW و MINICOOPER — المنصورة، الدقه�
         ld=json.dumps(ld, ensure_ascii=False, separators=(',', ':')),
         oe=esc(oe), name=esc(name),
         en_line=('<p class="en">%s</p>\n' % esc(en)) if en else '',
+        alt_line=alt_oe_line(alt_nums),
         badge=(BADGE_IN if in_stock else BADGE_OUT) % esc(oe),
         photo_html=('<figure class="photo"><img src="%s" alt="%s — %s" width="900" height="%d" decoding="async" /></figure>\n'
                     % (esc(photo), esc(name), esc(oe), 900 if placeholder else 675)) if photo else '',
