@@ -457,8 +457,9 @@ def render_doc(doc, slugs, names, cat_labels, members, footer):
     map_html = ''
     if m:
         rows = ''.join('<tr><td>%s</td><td>%s</td><td>%s</td></tr>' % tuple(esc(c) for c in r) for r in m['rows'])
-        map_html = ('<h2>%s</h2><table class="maptable"><thead><tr><th>العَرَض</th><th>القطعة</th>'
-                    '<th>ملاحظة</th></tr></thead><tbody>%s</tbody></table>') % (esc(m['head']), rows)
+        head_html = '' if kind == 'problem' else '<h2>%s</h2>' % esc(m['head'])
+        map_html = (head_html + '<table class="maptable"><thead><tr><th>العَرَض</th><th>القطعة</th>'
+                    '<th>ملاحظة</th></tr></thead><tbody>%s</tbody></table>') % rows
     picks = []
     if doc.get('pick'):
         seen = set()
