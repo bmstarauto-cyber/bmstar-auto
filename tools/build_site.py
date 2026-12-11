@@ -767,7 +767,7 @@ def main():
     doc_by_cat = {}
     for d in docs:
         if d.get('kind') == 'problem' and d.get('cat'):
-            doc_by_cat.setdefault(d['cat'], d)
+            doc_by_cat.setdefault(d['cat'], []).append(d)
 
     footer = ('<footer>\n<a href="/">الرئيسية</a> · <a href="/shipping/">الشحن والتوصيل</a><br />\n'
               'BM Auto — قطع غيار BMW و MINICOOPER — المنصورة، الدقهلية\n</footer>')
@@ -809,12 +809,12 @@ def main():
             oes_c = cat_members[c['slug']]
             d = os.path.join(cat_dir, c['slug'])
             os.makedirs(d, exist_ok=True)
-            dd = doc_by_cat.get(c['slug'])
+            dds = doc_by_cat.get(c['slug']) or []
             doc_html = ''
-            if dd:
-                doc_html = ('<p class="body note">عندك مشكلة ومحتاج تعرف سببها؟ '
-                            'اقرا <a href="/problems/%s/">%s</a>.</p>'
-                            % (dd['slug'], esc(dd['h1'])))
+            if dds:
+                links = ' · '.join('<a href="/problems/%s/">%s</a>' % (dd['slug'], esc(dd['h1']))
+                                   for dd in dds)
+                doc_html = ('<p class="body note">عندك مشكلة ومحتاج تعرف سببها؟ اقرا %s.</p>' % links)
             with open(os.path.join(d, 'index.html'), 'w', encoding='utf-8') as f:
                 f.write(render_cat(c, oes_c, slugs, names, status, footer, doc_html))
 
