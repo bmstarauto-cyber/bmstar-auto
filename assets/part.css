@@ -61,3 +61,9 @@ footer a{color:var(--ink2)}
 .faq{margin:6px 0 14px}
 .faq h3{font-size:14px;margin:12px 0 4px;font-weight:700}
 .faq p{margin:0;font-size:14px;line-height:1.7;color:var(--ink2)}
+
+ul.doclist{margin:0 0 10px;padding:0 18px 0 0;font-size:14px;line-height:1.8;color:var(--ink2)}
+ul.doclist li{margin:0 0 6px}
+table.maptable{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:13px}
+table.maptable th,table.maptable td{border:1px solid var(--line);padding:7px 8px;text-align:right;vertical-align:top}
+table.maptable th{background:#f7f5f1;font-weight:700}

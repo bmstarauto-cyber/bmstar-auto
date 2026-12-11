@@ -349,7 +349,7 @@ def part_rank(ar_name):
     return 5
 
 
-def render_cat(cat, oes, slugs, names, stock, footer):
+def render_cat(cat, oes, slugs, names, stock, footer, doc_html=''):
     url = '%s/cat/%s/' % (SITE, cat['slug'])
     title, desc, h1 = cat['title'], cat['meta'], cat['h1']
     ld = {'@context': 'https://schema.org', '@type': 'CollectionPage', 'name': h1,
@@ -361,6 +361,7 @@ def render_cat(cat, oes, slugs, names, stock, footer):
                                                  'url': '%s/p/%s/' % (SITE, slugs[o])}
                                                 for i, o in enumerate(shown)]}
     body = '<p class="body">%s</p>' % esc(cat['intro'])
+    body += doc_html
     for head, paras in cat['sections']:
         body += ''.join('<p class="body">%s</p>' % esc(x) for x in paras)
     items_html = ''.join(
@@ -433,6 +434,125 @@ gtag('config', 'G-8CGF47W5YD');
 '''.format(title=esc(title), desc=esc(desc), url=url, h1=esc(h1), body=body,
               ld=json.dumps(ld, ensure_ascii=False, separators=(',', ':')),
               items=items_html, more=more, faq=faq_html, faq_ld=faq_ld,
+              wa=esc(WA + quote('استفسار قطع غيار من موقع BM Auto\n\nمحتاج أعرف التوفر والسعر والشحن.')),
+              wa_icon=WA_ICON, fb=FB, fb_icon=FB_ICON, footer=footer)
+
+
+def render_doc(doc, slugs, names, cat_labels, members, footer):
+    kind = doc.get('kind', 'problem')
+    base = '/problems/%s/' % doc['slug'] if kind == 'problem' else '/guide/%s/' % doc['slug']
+    url = SITE + base
+    title, desc, h1 = doc['title'], doc['meta'], doc['h1']
+    ld = {'@context': 'https://schema.org', '@type': 'Article', 'headline': h1,
+          'description': desc, 'url': url, 'inLanguage': 'ar',
+          'publisher': {'@type': 'Organization', 'name': 'BM Auto'}}
+    body = '<p class="body">%s</p>' % esc(doc['intro'])
+    for sec in doc['sections']:
+        body += '<h2>%s</h2>' % esc(sec['h'])
+        for para in sec.get('p', []):
+            body += '<p class="body">%s</p>' % esc(para)
+        if sec.get('ul'):
+            body += '<ul class="doclist">%s</ul>' % ''.join('<li>%s</li>' % esc(x) for x in sec['ul'])
+    m = doc.get('map')
+    map_html = ''
+    if m:
+        rows = ''.join('<tr><td>%s</td><td>%s</td><td>%s</td></tr>' % tuple(esc(c) for c in r) for r in m['rows'])
+        map_html = ('<h2>%s</h2><table class="maptable"><thead><tr><th>العَرَض</th><th>القطعة</th>'
+                    '<th>ملاحظة</th></tr></thead><tbody>%s</tbody></table>') % (esc(m['head']), rows)
+    picks = []
+    if doc.get('pick'):
+        seen = set()
+        cat_members = members.get(doc.get('cat'), [])
+        for token in doc['pick']:
+            for o in cat_members:
+                nm = names.get(o, '')
+                if token in nm and o not in seen:
+                    seen.add(o)
+                    picks.append(o)
+                    break
+        for token in doc['pick']:
+            for o in cat_members:
+                nm = names.get(o, '')
+                if token in nm and o not in seen and len(picks) < 6:
+                    seen.add(o)
+                    picks.append(o)
+        picks = picks[:6]
+    parts_html = ''
+    if picks:
+        parts_html = ('<h2>قطع بتصلح الحالة دي</h2><ul class="catlist">%s</ul>'
+                      '<p class="body note">القطع دي أمثلة من القسم. ابعت رقم OE أو صورة القطعة وأنا أطابقها مع عربيتك.</p>'
+                      % ''.join('<li><a href="/p/%s/">%s<span>%s</span></a></li>'
+                                % (slugs[o], esc(names.get(o, '')), esc(o)) for o in picks if o in slugs))
+    links_html = ''
+    if doc.get('all_cats'):
+        links_html = ('<h2>تصفح الأقسام</h2><ul class="chips">%s</ul>'
+                      % ''.join('<li><a href="/cat/%s/">%s</a></li>' % (sl, esc(lbl)) for sl, lbl in cat_labels))
+    elif doc.get('cat') in cat_labels:
+        links_html = ('<p class="body note">شوف كل قطع القسم: <a href="/cat/%s/">%s</a></p>'
+                      % (doc['cat'], esc(dict(cat_labels)[doc['cat']])))
+    faq = doc.get('faq') or []
+    faq_html = ''
+    faq_ld = ''
+    if faq:
+        faq_html = '<h2>أسئلة بتتكرر</h2><div class="faq">' + ''.join(
+            '<h3>%s</h3><p>%s</p>' % (esc(f['q']), esc(f['a'])) for f in faq) + '</div>'
+        faq_ld = '<script type="application/ld+json">%s</script>' % json.dumps({
+            '@context': 'https://schema.org', '@type': 'FAQPage',
+            'mainEntity': [{'@type': 'Question', 'name': f['q'],
+                            'acceptedAnswer': {'@type': 'Answer', 'text': f['a']}} for f in faq],
+        }, ensure_ascii=False, separators=(',', ':'))
+    return '''<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8CGF47W5YD"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){{dataLayer.push(arguments);}}
+gtag('js', new Date());
+gtag('config', 'G-8CGF47W5YD');
+</script>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>{title}</title>
+<meta name="description" content="{desc}" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<link rel="canonical" href="{url}" />
+<meta name="theme-color" content="#f5f3ef" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="BM Auto" />
+<meta property="og:title" content="{title}" />
+<meta property="og:description" content="{desc}" />
+<meta property="og:url" content="{url}" />
+<meta property="og:locale" content="ar_EG" />
+<link rel="icon" href="/logo.png" />
+<link rel="stylesheet" href="/assets/part.css?v=9" />
+<script type="application/ld+json">{ld}</script>
+{faq_ld}
+</head>
+<body>
+<div class="wrap">
+<header class="sitehead"><a class="brand" href="/"><img src="/logo.png" alt="BM Auto" width="57" height="44" /><span>BM Auto — قطع غيار BMW و MINICOOPER</span></a></header>
+<p class="topstrip">توصيل لكل محافظات مصر 🇪🇬</p>
+<main class="card">
+<h1>{h1}</h1>
+{body}
+{map}
+{parts}
+{links}
+{faq}
+<div class="actions">
+<a class="btn btn-wa" href="{wa}">{wa_icon} اطلب على واتساب</a>
+<a class="btn btn-fb" href="{fb}" target="_blank" rel="noopener noreferrer">{fb_icon} صفحتنا على فيسبوك</a>
+</div>
+</main>
+{footer}
+</div>
+</body>
+</html>
+'''.format(title=esc(title), desc=esc(desc), url=url, h1=esc(h1), body=body, map=map_html,
+              parts=parts_html, links=links_html, faq=faq_html, faq_ld=faq_ld,
+              ld=json.dumps(ld, ensure_ascii=False, separators=(',', ':')),
               wa=esc(WA + quote('استفسار قطع غيار من موقع BM Auto\n\nمحتاج أعرف التوفر والسعر والشحن.')),
               wa_icon=WA_ICON, fb=FB, fb_icon=FB_ICON, footer=footer)
 
@@ -635,6 +755,19 @@ def main():
         lst.sort(key=lambda t: (0 if t[0] in {c['slug'] for c in cats if c.get('kind') == 'part'} else 1, t[0]))
         item_cats[o] = lst[:3]
 
+    docs = []
+    docs_path = os.path.join(ROOT, 'data', 'docs.json')
+    if os.path.isfile(docs_path):
+        try:
+            docs = json.load(open(docs_path, encoding='utf-8'))
+        except Exception as e:
+            sys.exit('ERROR: bad %s: %s' % (docs_path, e))
+    cat_labels = [(c['slug'], c['label']) for c in cats]
+    doc_by_cat = {}
+    for d in docs:
+        if d.get('kind') == 'problem' and d.get('cat'):
+            doc_by_cat.setdefault(d['cat'], d)
+
     footer = ('<footer>\n<a href="/">الرئيسية</a> · <a href="/shipping/">الشحن والتوصيل</a><br />\n'
               'BM Auto — قطع غيار BMW و MINICOOPER — المنصورة، الدقهلية\n</footer>')
 
@@ -675,8 +808,21 @@ def main():
             oes_c = cat_members[c['slug']]
             d = os.path.join(cat_dir, c['slug'])
             os.makedirs(d, exist_ok=True)
+            dd = doc_by_cat.get(c['slug'])
+            doc_html = ''
+            if dd:
+                doc_html = ('<p class="body note">عندك مشكلة ومحتاج تعرف سببها؟ '
+                            'اقرا <a href="/problems/%s/">%s</a>.</p>'
+                            % (dd['slug'], esc(dd['h1'])))
             with open(os.path.join(d, 'index.html'), 'w', encoding='utf-8') as f:
-                f.write(render_cat(c, oes_c, slugs, names, status, footer))
+                f.write(render_cat(c, oes_c, slugs, names, status, footer, doc_html))
+
+    for d in docs:
+        base = 'problems' if d.get('kind') == 'problem' else 'guide'
+        out_dir = os.path.join(ROOT, base, d['slug'])
+        os.makedirs(out_dir, exist_ok=True)
+        with open(os.path.join(out_dir, 'index.html'), 'w', encoding='utf-8') as f:
+            f.write(render_doc(d, slugs, names, cat_labels, cat_members, footer))
 
     os.makedirs(os.path.join(ROOT, 'data'), exist_ok=True)
     json.dump(status, open(os.path.join(ROOT, 'data', 'stock-status.json'), 'w', encoding='utf-8'),
@@ -690,6 +836,8 @@ def main():
             (SITE + '/delta/', '0.9', 'monthly')]
     urls += [('%s/p/%s/' % (SITE, slugs[it['oe']]), '0.6', 'monthly') for it in items]
     urls += [('%s/cat/%s/' % (SITE, c['slug']), '0.7', 'weekly') for c in cats]
+    urls += [('%s/%s/%s/' % (SITE, 'problems' if d.get('kind') == 'problem' else 'guide', d['slug']),
+              '0.7', 'monthly') for d in docs]
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u, pr, cf in urls:
