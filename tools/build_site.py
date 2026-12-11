@@ -817,6 +817,18 @@ def main():
             with open(os.path.join(d, 'index.html'), 'w', encoding='utf-8') as f:
                 f.write(render_cat(c, oes_c, slugs, names, status, footer, doc_html))
 
+    # ---- daily report: items that need a human (new purchases land here automatically)
+    uncategorised = [it['oe'] for it in items if it['oe'] not in item_cats]
+    no_english = [it['oe'] for it in items if not it['en']]
+    no_photo = [it['oe'] for it in items if it['photo'] == '/assets/placeholder.webp']
+    report = {'uncategorised': uncategorised, 'no_english': no_english, 'no_photo': no_photo}
+    json.dump(report, open(os.path.join(ROOT, 'data', 'build-report.json'), 'w', encoding='utf-8'),
+              ensure_ascii=False, sort_keys=True, indent=0)
+    print('build report: %d items, %d without a category, %d without an English description, %d without a photo'
+          % (len(items), len(uncategorised), len(no_english), len(no_photo)))
+    if uncategorised:
+        print('  no category (first 15): ' + ', '.join(uncategorised[:15]))
+
     for d in docs:
         base = 'problems' if d.get('kind') == 'problem' else 'guide'
         out_dir = os.path.join(ROOT, base, d['slug'])
