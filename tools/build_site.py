@@ -366,6 +366,17 @@ def render_cat(cat, oes, slugs, names, stock, footer):
     items_html = ''.join(
         '<li><a href="/p/%s/">%s<span>%s</span></a></li>' % (slugs[o], esc(names.get(o, '')), esc(o))
         for o in shown)
+    faq = cat.get('faq') or []
+    faq_html = ''
+    faq_ld = ''
+    if faq:
+        faq_html = '<h2>أسئلة بتتكرر</h2><div class="faq">' + ''.join(
+            '<h3>%s</h3><p>%s</p>' % (esc(f['q']), esc(f['a'])) for f in faq) + '</div>'
+        faq_ld = '<script type="application/ld+json">%s</script>' % json.dumps({
+            '@context': 'https://schema.org', '@type': 'FAQPage',
+            'mainEntity': [{'@type': 'Question', 'name': f['q'],
+                            'acceptedAnswer': {'@type': 'Answer', 'text': f['a']}} for f in faq],
+        }, ensure_ascii=False, separators=(',', ':'))
     more = ''
     if len(oes) > len(shown):
         more = ('<p class="body note">دي %d قطعة من أصل %d في القسم. لو مش لاقي حاجتك، ابعت رقم الـOE '
@@ -397,6 +408,7 @@ gtag('config', 'G-8CGF47W5YD');
 <link rel="icon" href="/logo.png" />
 <link rel="stylesheet" href="/assets/part.css?v=9" />
 <script type="application/ld+json">{ld}</script>
+{faq_ld}
 </head>
 <body>
 <div class="wrap">
@@ -408,6 +420,7 @@ gtag('config', 'G-8CGF47W5YD');
 <h2>قطع متوفرة في القسم</h2>
 <ul class="catlist">{items}</ul>
 {more}
+{faq}
 <div class="actions">
 <a class="btn btn-wa" href="{wa}">{wa_icon} اطلب على واتساب</a>
 <a class="btn btn-fb" href="{fb}" target="_blank" rel="noopener noreferrer">{fb_icon} صفحتنا على فيسبوك</a>
@@ -419,7 +432,7 @@ gtag('config', 'G-8CGF47W5YD');
 </html>
 '''.format(title=esc(title), desc=esc(desc), url=url, h1=esc(h1), body=body,
               ld=json.dumps(ld, ensure_ascii=False, separators=(',', ':')),
-              items=items_html, more=more,
+              items=items_html, more=more, faq=faq_html, faq_ld=faq_ld,
               wa=esc(WA + quote('استفسار قطع غيار من موقع BM Auto\n\nمحتاج أعرف التوفر والسعر والشحن.')),
               wa_icon=WA_ICON, fb=FB, fb_icon=FB_ICON, footer=footer)
 

@@ -57,3 +57,7 @@ footer a{color:var(--ink2)}
 .stock-badge.is-in{background:#eaf4f1;border-color:#cfe3dd;color:#0f6f5c}
 .stock-badge.is-out{background:#fdf4e7;border-color:#efdfc4;color:#8a5a12}
 .stock-badge[hidden]{display:none}
+
+.faq{margin:6px 0 14px}
+.faq h3{font-size:14px;margin:12px 0 4px;font-weight:700}
+.faq p{margin:0;font-size:14px;line-height:1.7;color:var(--ink2)}
