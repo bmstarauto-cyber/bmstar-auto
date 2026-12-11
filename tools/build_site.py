@@ -253,10 +253,6 @@ def render_page(it, slug, rel, names, slugs, in_stock=True, cat_links=None, foot
     intro = ('%s برقم OE %s لسيارات BMW و MINICOOPER%s. تحت تلاقي كل الأرقام البديلة والموديلات المتوافقة.'
              % (esc(name), esc(oe), mdl))
 
-    cat_html = ''
-    if cat_links:
-        cat_html = '<p class="catback">القسم: %s</p>' % ' · '.join(
-            '<a href="/cat/%s/">%s</a>' % (sl, esc(lbl)) for sl, lbl in cat_links)
 
     rel_html = ''
     if rel:
@@ -309,7 +305,6 @@ gtag('config', 'G-8CGF47W5YD');
 {alt_html}
 {chips}
 {rel_html}
-{cat_html}
 <div class="actions">
 <a class="btn btn-wa" href="{wa}">{wa_icon} اطلب على واتساب</a>
 <a class="btn btn-fb" href="{fb}" target="_blank" rel="noopener noreferrer">{fb_icon} صفحتنا على فيسبوك</a>
@@ -333,7 +328,7 @@ gtag('config', 'G-8CGF47W5YD');
         intro=intro, facts=''.join(facts), desc_section=desc_section,
         alt_html=alt_html, chips=chips,
         wa=esc(WA + quote(wa_txt)), wa_icon=WA_ICON, fb=FB, fb_icon=FB_ICON,
-        rel_html=rel_html, cat_html=cat_html, footer=footer)
+        rel_html=rel_html, footer=footer)
 
 
 PART_ORDER = [('تيل', 0), ('طنبورة', 0), ('ديسك', 0), ('فرامل', 0),
